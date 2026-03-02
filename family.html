@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>家庭组成 - 我们这一家</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">我们这一家</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="切换导航">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="index.html">首页</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="members.html">成员介绍</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link active" href="family.html">家庭组成</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero py-4">
+    <div class="container text-center">
+      <h1 class="display-6 fw-bold mb-2">家庭组成</h1>
+      <p class="text-muted">我们的家庭结构、全家福与家庭故事</p>
+    </div>
+  </section>
+
+  <section class="container py-4">
+    <div id="family-container" class="row g-4">
+      <!-- 由 JS 根据 assets/js/image-links.js 中的 IMAGE_LINKS.family 动态生成 -->
+      <div class="col-12 text-center text-muted py-5">
+        <div class="spinner-border" role="status"><span class="visually-hidden">加载中</span></div>
+        <p class="mt-2">加载家庭信息中…</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="text-center">
+    <div class="container">
+      <small>我们这一家 · 家庭组成</small>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+  <script src="assets/js/image-links.js"></script>
+  <script>
+    (function () {
+      const container = document.getElementById("family-container");
+      // IMAGE_LINKS 通过 const 定义，不挂在 window 上，因此只能直接判断是否 undefined
+      if (typeof IMAGE_LINKS === 'undefined' || !IMAGE_LINKS.family || !IMAGE_LINKS.family.length) {
+        container.innerHTML = '<div class="col-12 text-center text-muted py-5">请在 <code>assets/js/image-links.js</code> 中配置 <code>IMAGE_LINKS.family</code> 并填写夸克网盘链接。</div>';
+        return;
+      }
+
+      const placeholderSvg = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240"><rect fill="#ecf0f1" width="400" height="240"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#95a5a6" font-size="64">🏠</text></svg>');
+
+      container.innerHTML = IMAGE_LINKS.family.map(function (f) {
+        // 特殊处理：family2 自动根据成员列表生成家庭关系结构图
+        if (f.id === 'family2' && typeof IMAGE_LINKS !== 'undefined' && Array.isArray(IMAGE_LINKS.members)) {
+          const members = IMAGE_LINKS.members || [];
+          const parents = members.filter(function (m) {
+            return m.name && (m.name.indexOf('爸') !== -1 || m.name.indexOf('妈') !== -1);
+          });
+          const children = members.filter(function (m) {
+            return !parents.includes(m);
+          });
+
+          const parentHtml = parents.map(function (m) {
+            return '<div class="px-3 py-2 border rounded-pill bg-light fw-semibold">' + (m.name || '') + '</div>';
+          }).join('');
+
+          const childHtml = children.map(function (m) {
+            return '<div class="px-3 py-2 border rounded-pill bg-white">' + (m.name || '') + '</div>';
+          }).join('');
+
+          return '' +
+            '<div class="col-12">' +
+              '<div class="card h-100">' +
+                '<div class="card-body">' +
+                  '<h5 class="card-title">' + (f.title || '家庭树 / 结构图') + '</h5>' +
+                  '<p class="card-text">' + (f.description || '') + '</p>' +
+                  '<div class="mt-3 text-center">' +
+                    '<div class="mb-3">' +
+                      '<div class="text-muted small mb-1">父母</div>' +
+                      '<div class="d-flex justify-content-center flex-wrap gap-3">' + parentHtml + '</div>' +
+                    '</div>' +
+                    '<div class="border-top my-2" style="opacity: .4;"></div>' +
+                    '<div class="mt-3">' +
+                      '<div class="text-muted small mb-1">孩子</div>' +
+                      '<div class="d-flex justify-content-center flex-wrap gap-3">' + childHtml + '</div>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+        }
+
+        const imgSrc = f.needDirectImg && f.quarkUrl && !f.quarkUrl.includes('pan.quark.cn') ? f.quarkUrl : placeholderSvg;
+        const viewInQuark = (f.quarkUrl && f.quarkUrl.includes('pan.quark')) 
+          ? '<a href="' + f.quarkUrl + '" target="_blank" rel="noopener" class="btn btn-quark btn-sm mt-2">在夸克网盘查看</a>' 
+          : (f.quarkUrl ? '<a href="' + f.quarkUrl + '" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm mt-2">查看大图</a>' : '');
+        return '<div class="col-12 col-md-6">' +
+          '<div class="card h-100">' +
+          '<div class="card-img-top-wrap" style="aspect-ratio: 16/10;">' +
+          '<img src="' + imgSrc + '" alt="' + (f.title || '') + '" class="img-fluid">' +
+          '</div>' +
+          '<div class="card-body">' +
+          '<h5 class="card-title">' + (f.title || '') + '</h5>' +
+          '<p class="card-text">' + (f.description || '') + '</p>' +
+          viewInQuark +
+          '</div></div></div>';
+      }).join('');
+    })();
+  </script>
+</body>
+</html>

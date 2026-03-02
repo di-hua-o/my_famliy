@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>成员介绍 - 我们这一家</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">我们这一家</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="切换导航">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="index.html">首页</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link active" href="members.html">成员介绍</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="family.html">家庭组成</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero py-4">
+    <div class="container text-center">
+      <h1 class="display-6 fw-bold mb-2">成员介绍</h1>
+      <p class="text-muted">认识我们家的每一位成员</p>
+    </div>
+  </section>
+
+  <section class="container py-4">
+    <div id="members-container" class="row g-4">
+      <!-- 由 JS 根据 assets/js/image-links.js 中的 IMAGE_LINKS.members 动态生成 -->
+      <div class="col-12 text-center text-muted py-5">
+        <div class="spinner-border" role="status"><span class="visually-hidden">加载中</span></div>
+        <p class="mt-2">加载成员信息中…</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="text-center">
+    <div class="container">
+      <small>我们这一家 · 成员介绍</small>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+  <script src="assets/js/image-links.js"></script>
+  <script>
+    (function () {
+      const container = document.getElementById("members-container");
+      // 注意：IMAGE_LINKS 是通过 const 定义的，不会挂到 window 上，不能用 window.IMAGE_LINKS 判断
+      if (typeof IMAGE_LINKS === 'undefined' || !IMAGE_LINKS.members || !IMAGE_LINKS.members.length) {
+        container.innerHTML = '<div class="col-12 text-center text-muted py-5">请在 <code>assets/js/image-links.js</code> 中配置 <code>IMAGE_LINKS.members</code> 并填写夸克网盘链接。</div>';
+        return;
+      }
+
+      const placeholderSvg = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><rect fill="#ecf0f1" width="200" height="200"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#95a5a6" font-size="48">👤</text></svg>');
+      window.__placeholderMemberSvg = placeholderSvg;
+
+      container.innerHTML = IMAGE_LINKS.members.map(function (m) {
+        const localImgPath = 'images/' + (m.localImg || ((m.id || 'member') + '.jpg'));
+        const localImgSrc = encodeURI(localImgPath);  // 中文文件名在 file:// 下需编码才能加载
+        let imgSrc = placeholderSvg;
+        if (m.needDirectImg && m.quarkUrl && !m.quarkUrl.includes('pan.quark.cn')) {
+          imgSrc = m.quarkUrl;
+        } else {
+          imgSrc = localImgSrc;
+        }
+        const imgEl = '<img src="' + imgSrc + '" alt="' + (m.name || '') + '" class="img-fluid" onerror="this.onerror=null;this.src=window.__placeholderMemberSvg;">';
+        const viewInQuark = (m.quarkUrl && m.quarkUrl.includes('pan.quark')) 
+          ? '<a href="' + m.quarkUrl + '" target="_blank" rel="noopener" class="btn btn-quark btn-sm mt-2">在夸克网盘查看</a>' 
+          : (m.quarkUrl ? '<a href="' + m.quarkUrl + '" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm mt-2">查看大图</a>' : '');
+        return '<div class="col-sm-6 col-lg-4">' +
+          '<div class="card h-100">' +
+          '<div class="card-img-top-wrap">' + imgEl + '</div>' +
+          '<div class="card-body">' +
+          '<h5 class="card-title">' + (m.name || '') + '</h5>' +
+          (m.role ? '<p class="text-muted small mb-1">' + m.role + '</p>' : '') +
+          '<p class="card-text">' + (m.description || '') + '</p>' +
+          viewInQuark +
+          '</div></div></div>';
+      }).join('');
+    })();
+  </script>
+</body>
+</html>

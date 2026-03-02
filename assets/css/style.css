@@ -1,0 +1,74 @@
+/* 家庭网站自定义样式 - 与 Me & Family 风格一致 */
+:root {
+  --family-primary: #e67e22;
+  --family-secondary: #2c3e50;
+  --family-light: #ecf0f1;
+}
+
+body {
+  font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+  color: var(--family-secondary);
+}
+
+.navbar-brand {
+  font-weight: 700;
+  color: var(--family-primary) !important;
+}
+
+.nav-link {
+  font-weight: 500;
+}
+.nav-link:hover,
+.nav-link.active {
+  color: var(--family-primary) !important;
+}
+
+.hero {
+  background: linear-gradient(135deg, var(--family-light) 0%, #fff 100%);
+  padding: 4rem 0 3rem;
+}
+
+.card {
+  border: none;
+  box-shadow: 0 0.25rem 0.75rem rgba(0,0,0,0.08);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0.5rem 1.25rem rgba(0,0,0,0.12);
+}
+
+.card-img-top-wrap {
+  aspect-ratio: 1;
+  background: var(--family-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.card-img-top-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.card-img-top-wrap .placeholder-icon {
+  font-size: 4rem;
+  color: #bdc3c7;
+}
+
+.btn-quark {
+  background: #6b4ce6;
+  color: #fff;
+  border: none;
+}
+.btn-quark:hover {
+  background: #5a3fd4;
+  color: #fff;
+}
+
+footer {
+  background: var(--family-secondary);
+  color: #fff;
+  padding: 1.5rem 0;
+  margin-top: 3rem;
+}

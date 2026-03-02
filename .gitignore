@@ -1,0 +1,13 @@
+# 不把大量散落的图片提交到仓库，主要通过外链（夸克网盘等）
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.webp
+*.bmp
+
+# 但保留 my_famliy/images 目录下的少量家庭成员默认图片
+!images/
+!images/**
+
+# 若希望保留其它单独的小图，可把对应文件名写进例外（或移出 assets/images 到单独目录再按需忽略）
